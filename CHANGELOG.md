@@ -1,4 +1,49 @@
 # Changelog
+## v2.0.0-prereg (2026-12-12): code freeze of the pre-registered analyses
+
+Pre-registration: OSF https://osf.io/rbkyv (embargoed). At the freeze no analysis of real outcome labels had been run; only
+the pre-freeze steps allowed by protocol Section 12 (synthetic tests, cohort counts, permuted-label dry run). Code SHA-256
+(scripts/*.py): 7de74a7ffe8363942b60ec8f2b3c15691603af07f9fd3341dbe00dfffabbad60.
+
+- `colab/` (new): Colab helpers, including `run_all.py` for the single real run.
+
+- `scripts/rt_cohort.py` (new): real-time cohort of protocol Section 4. Cohort entry and the index hour t0 use only
+  information charted by then: antibiotic-culture pairs enter at the later of the two known times; cultures are
+  handled per specimen (earliest timed row; date-only specimens known at 23:59:59); midnight-timestamp audit for
+  antibiotic orders and cultures; eICU-CRD known time = max(first antibiotic, earliest culture or sepsis diagnosis).
+  Before any RT output, the same raw tables processed with the v1.3.3 rules must reproduce cohort_final_mimic.parquet
+  and the eICU-CRD cohort of features_eicu.parquet exactly (the run stops otherwise). Hourly SOFA is extended to RT
+  candidates not covered by v1.3.3 with a port of notebook cell 23 that must first reproduce sofa_hourly.parquet.
+  Outputs: private cohort files and aggregated flow, overlap, index-shift, timestamp-audit and date-only tables.
+- `tests/test_rt_cohort.py` (new): 31 rule tests on hand-made tables (culture after/before antibiotic, date-only and
+  mixed specimens, SOFA never >= 2, several pairs, window, discharge, prevalent shock, first qualifying stay,
+  v1.3.3 reproduction, midnight audit, eICU rules, SOFA port).
+- `scripts/prereg_common.py`, `rt_features_check.py`, `study1_rt.py`, `study2_onset.py`, `prereg_primary.py` (new):
+  per-row feature builders (self-checked against features_mimic/eicu.parquet), Study 1 (E1, S6, S8, S10), Study 2
+  (incidence-density sampling, window-end curve, Theta, eICU replication, exploratory variants, SA5/6/7/8/10 switches),
+  Holm across H1 and H2 with the Section 9 rules; `--permute_labels` dry run of protocol Section 12.
+- `tests/test_prereg.py`, `test_prereg_e2e.py`, `test_prereg_main.py` (new): builder leakage, input-set sizes (77/71/62/46),
+  sampling invariants, planted-signal tests (jump vs steady rise), command-line runs, Section 9 rules.
+- `VALIDATION_simulations.md` (new): calibration of the registered bootstrap by simulation (Theta and E1).
+- `scripts/sensitivity_cohorts.py` (new): cohort and label variants SA1 (prevalent-shock exclusion from data at or before t0),
+  SA3 (eICU-CRD without the diagnosis route), SA4 (strict-lactate outcome); SA9 status; self-checks that stop the run.
+- `scripts/rt_cohort.py`: `--variant SA2 --emar` (antibiotic time from eMAR administrations, drug and route filters inherited
+  through pharmacy_id; eMAR-era admissions saved for the reference run SA2ref); eICU-CRD loading moved into
+  `load_eicu_raw()` / `eicu_frame()` (no change of output, end-to-end tests unchanged).
+- `scripts/rt_features_check.py`: `--variant SA2` (subsets and static predictors of the SA2 stays).
+- `scripts/prereg_common.py`: `load_cohort()` and `COHORTS`; `load_sources(..., extra_dirs)`.
+- `scripts/study1_rt.py`, `scripts/study2_onset.py`: `--cohort {primary,SA1,SA2,SA2ref,SA3,SA4}`; Study 2 refuses SA1; rows of
+  non-primary runs are never labelled PRIMARY.
+- `scripts/get_mimic_code_tables.py`, `scripts/concordance_mimic_code.py` (new): ancillary concordance with mimic-code
+  (Sepsis-3 membership, suspected-infection time, hourly SOFA by component, vasopressor hours; SOFA AUROC after the freeze).
+- D7: `MIN_EVENTS = 100` in prereg_common.py; study1_rt.py and study2_onset.py report a set with fewer events as not estimable.
+- `tests/test_sensitivity.py` (new); `tests/test_prereg_main.py` extended to the `--cohort` runs.
+- `DEVIATIONS.md` (new): D1 interpretability rule for Theta (A(-4), A(-1), A(+2) all < 0.60); D2 Theta on the d' scale
+  (exploratory) and the reading of a negative Theta; D3 implementation clarifications; D4 sensitivity analyses still to
+  implement before the freeze (SA1-SA4, concordance with mimic-code); D5 pre-freeze counts known to the authors.
+- `tests/test_rt_cohort_e2e.py` (new): the whole script on synthetic raw files in the notebook layout, including the
+  SOFA extension and a corrupted v1.3.3 file that must stop the run.
+
 ## v1.3.3 (DOI to be added after the release)
 
 - `scripts/post_onset_exposure.py` (new): for event stays in the evaluation sets (MIMIC-IV temporal test, eICU-CRD external), computes how much of the design-C predictor window lies after shock onset (hours after onset, share of stays with a vital sign, laboratory value or lactate after the onset hour, SOFA input hour, vasopressor running at the last predictor hour), with design B as a check. It stops if the onset derived from the hourly tables does not match `outcome_definitions.onset_frame`. Only aggregated outputs are written (manuscript Table A21).

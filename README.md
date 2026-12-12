@@ -24,7 +24,31 @@ Code for the manuscript "Predictor timing, outcome overlap and lead time shape a
 | `scripts/revision_audits.py` | Lactate measurement by outcome, AUROC by calendar period, and eICU-CRD hospital recording audit (aggregated outputs only). |
 | `requirements.txt` | Package versions of the run reported in the manuscript. |
 
-## Order of execution
+## Pre-registered analyses (release v2.0.0-prereg)
+
+Studies 1 and 2 of the pre-registration on OSF (https://osf.io/rbkyv, embargoed). This release is the **code freeze**: the
+analyses of real outcome labels are run once, with this code only, after the release. Deviations and clarifications made
+before the freeze are listed, with their reasons, in `DEVIATIONS.md`; the calibration of the bootstrap by simulation is in
+`VALIDATION_simulations.md`. SHA-256 of `scripts/*.py` (file name and content, sorted by name; `colab/run_all.py` checks it):
+`7de74a7ffe8363942b60ec8f2b3c15691603af07f9fd3341dbe00dfffabbad60`.
+
+| File | Purpose |
+|---|---|
+| `scripts/rt_cohort.py` | Real-time cohort (protocol Section 4); `--variant SA2` builds the eMAR/MetaVision administration-time cohort. Stops unless the v1.3.3 cohort is reproduced exactly from the raw tables. |
+| `scripts/rt_features_check.py` | Vital-sign and laboratory subsets for new stays; builder self-check against `features_mimic/eicu.parquet`; static predictors. |
+| `scripts/prereg_common.py` | Per-row feature builders, input sets, learner, paired cluster bootstrap, two-sided p, TOST, Holm, cohort loader, `MIN_EVENTS`. |
+| `scripts/study1_rt.py` | Study 1 (E1, ladder designs, S10 cross-fitting); `--cohort` selects a sensitivity cohort. |
+| `scripts/study2_onset.py` | Study 2 (onset-anchored window ends, Theta, D1 floor rule, D2 d' scale); `--cohort`, `--win`, `--scheme`, `--model`, `--no_indicators`. |
+| `scripts/prereg_primary.py` | Holm adjustment of H1 and H2 and the pre-registered wording of Section 9. |
+| `scripts/sensitivity_cohorts.py` | SA1, SA3, SA4 cohorts and the SA9 status, with self-checks. |
+| `scripts/get_mimic_code_tables.py`, `scripts/concordance_mimic_code.py` | Ancillary concordance with the MIMIC Code Repository concepts (MIMIC-IV v3.1). |
+| `tests/test_rt_cohort*.py`, `tests/test_prereg*.py`, `tests/test_sensitivity.py` | Synthetic-data tests of every rule and of every script from the command line. No patient data. |
+| `colab/` | Helpers used in Google Colab: data set-up, cohort build, permuted-label dry run, sensitivity cohorts, SA2, and `run_all.py`, which runs the single real run in a fixed order, refuses any other code version and records the code SHA-256 of every run in `run_manifest.csv`. |
+
+Order: `colab/setup_data.py` -> `colab/run_rt.py` -> `scripts/rt_features_check.py` -> `colab/run_sa_prep.py` -> `colab/run_sa2.py`
+-> `scripts/get_mimic_code_tables.py` (all before the freeze; counts only) -> after the release: `colab/run_all.py --confirm_frozen v2.0.0-prereg`.
+
+## Order of execution (v1.x, manuscript version 1)
 
 1. Run the notebook to produce, in the project folder, `cohort_final_mimic.parquet`, `features_mimic.parquet`, `features_eicu.parquet`, `sofa_hourly.parquet`, `sofa_hourly_eicu.parquet` and the other intermediate tables.
 2. `python scripts/extended_analysis_v3.py --out <project folder> [--save_preds]`. The run flags a MISMATCH if the primary random forest does not give AUROC 0.778 (temporal test) and 0.783 (eICU-CRD) within 0.005. `--save_preds` writes patient-level predictions to `results/private/`; they must stay private.
@@ -45,4 +69,4 @@ Aggregated tables and figures only (CSV, PNG, `results_summary.txt`, `results_st
 
 - Data: PhysioNet credentialed data use agreements (MIMIC-IV, eICU-CRD).
 - Licence: MIT (see `LICENSE`).
-- Citation: cite the Zenodo record of the release you use. v1.0.0: 10.5281/zenodo.23823508; v1.1.0: 10.5281/zenodo.23966353; v1.2.0: 10.5281/zenodo.24053027; v1.3.0: 10.5281/zenodo.24221633; the DOI of v1.3.1 is added after its release.
+- Citation: cite the Zenodo record of the release you use. v1.0.0: 10.5281/zenodo.23823508; v1.1.0: 10.5281/zenodo.23966353; v1.2.0: 10.5281/zenodo.24053027; v1.3.0: 10.5281/zenodo.24221633; later releases have their own Zenodo records; v2.0.0-prereg is the pre-registered code freeze.
