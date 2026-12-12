@@ -1,0 +1,195 @@
+# Deviations and clarifications relative to the registered protocol
+
+Registration: OSF https://osf.io/rbkyv (embargoed), registered 2026-12-12.
+Every entry below was made **before the code freeze and before any analysis of real outcome labels for Studies 1 and 2**.
+At the time of these entries the authors had seen only the pre-freeze outputs the protocol permits (Section 12): cohort
+counts of the real-time cohort (rt_log.txt, rt_counts.csv), the continuity checks and the builder self-checks. No AUROC,
+contrast or Theta from real labels existed.
+
+Each entry states what changed, why, and what it does NOT change.
+
+---
+
+## D1. Interpretability rule for Theta (addition)
+
+**What.** The p-value of Theta (primary H2, and S1, S2, S5) is not interpreted when A(-4), A(-1) and A(+2) of that input set
+are **all** below 0.60. The estimate and its interval are still reported. In prereg_primary.py the pattern is then
+`not_interpretable`, with a fixed sentence.
+
+**Why.** Simulation with the real feature builders and the registered sampling (VALIDATION_simulations.md) showed that the
+registered fixed-model bootstrap is calibrated when the models carry real signal (SD of Theta across datasets / bootstrap SE
+= 1.01 under a steady pre-onset rise; Theta detected in 10/10 datasets with a jump at onset), but anti-conservative when the
+models learn nothing (ratio 1.66 to 2.19; p < 0.05 in 2/10 to 5/10 datasets). In that situation most of the variability comes
+from model training, which a bootstrap with fixed models does not see (Bengio and Grandvalet, J Mach Learn Res 2004;
+Nadeau and Bengio, Mach Learn 2003).
+
+**Why this form of the rule.** The rule is applied to the three window ends that define Theta and requires all three to be
+below the floor. A rule on the pre-onset window ends alone would have excluded the scenario H2 is designed to detect: in the
+simulated jump, A(-4) = 0.59 and A(-1) = 0.60 while A(+2) = 0.82. The floor 0.60 lies between the miscalibrated scenarios
+(all A about 0.50) and the lowest calibrated one (maximum A 0.62).
+
+**What it does not change.** The primary estimand, its test and the Holm family. The p-value of H2 stays in the Holm
+adjustment even when Theta is not interpreted, because removing it after the data are seen would inflate the error rate for
+H1. The rule cannot turn a non-significant result into a significant one.
+
+## D2. Theta on the d' scale (exploratory addition) and the reading of a negative Theta
+
+**What.** Theta is also reported on the d' scale, d' = sqrt(2) * probit(AUROC), with the same bootstrap resamples, for every
+input set and database, labelled "exploratory (D2)". AUROC is bounded to [0.001, 0.999] before the transform, because a
+bootstrap AUROC can reach 1.0. In prereg_primary.py the sentence for a significantly negative Theta on the AUROC scale now
+states that it is not interpreted as slower accrual at onset and points to the d' scale.
+
+**Why.** AUROC saturates: an equal gain in separation gives a smaller gain in AUROC as AUROC rises. In simulation near the
+AUROC ceiling, a steady pre-onset rise with no jump gave Theta = -0.061 on the AUROC scale (significant in 8/8 datasets) and
+a real jump gave Theta = -0.010 (detected in 1/8). On the d' scale the same data gave about 0 for the steady rise and +1.48 for
+the jump (10/10). At realistic AUROC (0.59 to 0.82) both scales behaved correctly. Under an equal-variance binormal model,
+d' is linear in the separation of the score distributions; this assumption is the reason the d' result stays exploratory.
+
+**What it does not change.** The primary estimand stays on the AUROC scale, as registered. The d' result is never used to
+reverse a primary conclusion (protocol Section 9, wording commitments).
+
+## D3. Clarifications of the implementation (no change of intent)
+
+1. **First ICU stay of the admission** (Section 4): selected among the stays whose infection window contains a qualifying
+   pair, i.e. the window rule first and the first-stay rule second. This is the order of the v1.3.3 notebook, which the
+   protocol says is kept ("as before"); the continuity check reproduces the v1.3.3 cohort exactly (29,566 of 29,566 stays).
+2. **Midnight audit** (Section 4, records without a time, rule 4): ratios 0.74 (prescriptions.starttime) and 1.01
+   (microbiologyevents.charttime), both below 3, so no timestamp is treated as date-only. The data contain 0 date-only and 0
+   mixed culture specimens, so the date-only rules of Section 4 affect no stay; SA9 is therefore reported as not applicable.
+3. **Random-time controls** (Section 7, exploratory): "a reference hour drawn uniformly over their stay" is implemented as an
+   integer hour uniform over [7, ICU hours - 4], further limited to at most onset - 5 for controls that later develop shock,
+   so that the risk-set condition of the primary design still holds.
+4. **S10** (cross-fitted E1) uses one training seed (42), as Study 1; the protocol did not specify the seeds of S10.
+5. **eICU-CRD in Study 2**: events and controls are sampled within the whole eICU-CRD cohort (no folds), and models are
+   fitted on all MIMIC-IV sampled rows for the same window end and input set, as Section 7 states.
+6. **File names.** Section 13 lists scripts/feature_builder.py, onset_anchored.py and a `--cohort` option of
+   ladder_analysis.py. The same content is in scripts/prereg_common.py (builders, input sets, learner, bootstrap), study1_rt.py
+   (Study 1 in the RT cohort; ladder_analysis.py is left unchanged so the published v1.3.3 results stay reproducible),
+   study2_onset.py (Study 2), sensitivity_cohorts.py (SA1, SA3, SA4) and prereg_primary.py (Holm and the Section 9 wording).
+   The tests are tests/test_rt_cohort*.py, test_prereg*.py and test_sensitivity.py. run_all.py runs the single real run in a
+   fixed order after the freeze, refuses any other code version and records the SHA-256 of the code for every run.
+7. **Bootstrap resamples**: 2,000 for every Study 1 and Study 2 contrast (the protocol fixed 2,000 for the primary tests and
+   did not specify the number for secondary contrasts).
+
+## D4. How the registered sensitivity and ancillary analyses are implemented
+
+All of them are implemented and tested on synthetic data before the freeze (tests/test_sensitivity.py, tests/test_prereg_main.py).
+None is dropped. Each changes one choice of the primary analysis and is run with the same scripts (`--cohort <name>`), so the
+models, sampling, bootstrap and outputs are those of the primary runs; output folders carry the variant's name and no row of a
+sensitivity run is labelled PRIMARY.
+
+* **SA1** (Study 1; `sensitivity_cohorts.py`, `--cohort SA1`). A stay is excluded only if the shock rule is already met using
+  hours at or before t0 alone: a vasopressor hour h <= t0 with lactate > 2 in rows h-6 .. h+6 restricted to hours <= t0 (the
+  same row window as the outcome rule). Stays whose labelled onset is at or before t0 but not knowable there are kept, with
+  hours_to_shock <= 0, and so count as events for every horizon, as the protocol states. Lactate is placed at its charttime
+  hour, as everywhere else in the study. Self-checks: every stay excluded under SA1 is excluded in the primary cohort; SA1 only
+  adds stays; the added stays have the same data coverage.
+* **SA2** (`rt_cohort.py --variant SA2 --emar emar.csv.gz`, then `rt_features_check.py --variant SA2`; `--cohort SA2`).
+  The antibiotic definition is unchanged: an eMAR row counts if its pharmacy order (pharmacy_id) is a prescriptions row that
+  passes the v1.3.3 drug and route filters, and if event_txt records a dose given (Administered, Delayed Administered, Partial
+  Administered, Started, Delayed Started, New Bag, Delayed New Bag, Restarted). Its charttime replaces prescriptions.starttime in
+  every rule (pairing, def(p), known(p), midnight audit). **Clarification needed by the data:** eMAR was introduced at the
+  hospital during 2011-2013, so admissions before it have no administration time and leave the SA2 cohort. To keep SA2 an
+  analysis of the time source and not of a different population, the primary analysis is also re-run on the primary cohort
+  restricted to the same eMAR-era admissions (**SA2ref**, `--cohort SA2ref`); SA2 is read against SA2ref, and both are
+  reported. eICU-CRD is unchanged in SA2 and SA2ref. The emar table of MIMIC-IV v3.1 is downloaded from PhysioNet under the
+  same credentialed access; its file name, size and SHA-256 are recorded before use.
+* **SA3** (`sensitivity_cohorts.py`, `--cohort SA3`). eICU-CRD infection from antibiotic plus culture only: the diagnosis
+  route is emptied and every other rule, including t0, is recomputed. Before that, the same code with the diagnosis route must
+  reproduce cohort_rt_eicu.parquet exactly from the raw tables, or the script stops. MIMIC-IV is unchanged.
+* **SA4** (`sensitivity_cohorts.py`, `--cohort SA4`). primary_post of v1.3.3 (outcome_definitions.py): the onset hour must be
+  after t0 and only lactate from hours after t0 can satisfy lactate > 2. The cohort is the primary cohort; only onsets change
+  (later, or none). Self-checks: the primary onset re-derived from the hourly tables equals the cohort labels for every stay;
+  the hourly grids have no gaps; no SA4 onset precedes the primary onset.
+* **SA9**: not applicable (D3, item 2); sensitivity_cohorts.py re-reads the audit files and states it.
+* **SA5-SA8, SA10**: switches of the study scripts (`--win 6`, `--model LightGBM`, `--scheme temporal`, per-fold AUROC
+  always reported, `--no_indicators`), unchanged.
+* **Concordance with mimic-code** (`get_mimic_code_tables.py`, `concordance_mimic_code.py`). The protocol says the concepts
+  are "built locally from the same MIMIC-IV v3.1 release". They are taken instead from the official BigQuery dataset
+  physionet-data.mimiciv_3_1_derived, the version-specific dataset that PhysioNet grants with credentialed access to v3.1 (the
+  account of this study can query mimiciv_3_1_* but not the unversioned mimiciv_* datasets); the script records the release
+  from its _metadata table when readable, otherwise from the dataset name, and stops unless it is 3.1.
+  The result is the same code applied to the same release, without a local rebuild of every concept from the raw files.
+  Pre-specified details: membership is compared at the admission level among adult admissions with an ICU stay (this study:
+  an RT candidate stay; mimic-code: a sepsis3 stay); the suspected-infection time compared is def(p) of the pair that sets t0;
+  hourly SOFA is compared on ICU hours of RT candidate stays, matching this study's hour hr to the mimic-code row whose
+  starttime falls in hr (alignment 0; the -1 h and +1 h alignments are shown, not chosen); vasopressor hours count
+  norepinephrine, epinephrine, dopamine, phenylephrine or vasopressin at a non-zero rate during the hour (dobutamine and
+  milrinone are excluded, as in this study's any_pressor). The "effect on SOFA AUROC" is the AUROC of the SOFA total at t0 for
+  shock within 6 h in the MIMIC-IV temporal test (Study 1 analysis set at H = 6 h), with this study's SOFA, with mimic-code's
+  sofa_24hours, and with each component whose exact agreement is below 90% replaced by mimic-code's. This part uses outcome
+  labels and is run only after the freeze (`--sofa_auroc`); the label-free parts are run at the same time.
+
+## D5. Pre-freeze facts known to the authors (supplement to protocol Section 1)
+
+From the permitted dry runs: real-time cohort 31,026 MIMIC-IV stays (2,734 events after t0) and 5,308 eICU-CRD stays
+(362 events, 111 hospitals); 8,374 MIMIC-IV stays excluded because shock began at or before t0; Study 1 test events at
+H = 6 h: 275 (eICU-CRD 212); Study 2 events: 1,339 (eICU-CRD 147). These counts were seen before the freeze. They fix the
+precision expected for E1 (MDE about 0.034 in the temporal test; about 0.015 for S10) and for Theta (about 0.018 to 0.027).
+
+## D6. Permuted-label dry run
+
+Run with lighter settings (100 trees, 200 resamples, one seed) because it tests the code on the real files and measures run
+time; it is not an analysis. Study 1 under permutation is a clean null (the analysis sets do not depend on the label). Study 2
+is not: a permuted onset hour still has to fit each stay's own ICU length through the sampling rules (onset >= 7 h, in the ICU
+at onset + 4 h), so labels and data stay linked; on synthetic data this gave AUROCs below 0.60 with some p < 0.05, all flagged
+by D1. The Study 2 dry run is therefore a check of the code and of run time only; calibration of the Study 2 bootstrap rests on
+the simulations of VALIDATION_simulations.md. Only aggregated outputs of the dry run (dryrun_summary.csv) were seen.
+
+Result of the dry run on the real files (2026-12-12, code of this commit; aggregated output only): both scripts finished
+(Study 1 6.8 min, Study 2 10.3 min at the light settings). Study 1: 40 AUROCs between 0.477 and 0.528, none with a 95% CI
+excluding 0.5, 0 of 21 contrasts with p < 0.05. Study 2: 64 curve points between 0.471 and 0.561; 3 of 32 rows with p < 0.05;
+rule D1 flagged all 32 Theta rows as not interpretable, as intended.
+
+## D7. Minimum number of events for an estimate, and SA3 not estimable
+
+**What.** An AUROC, a contrast or a Theta is estimated only in an evaluation set with at least 100 events; otherwise the set is
+reported with its counts as "not estimable (fewer than 100 events)" and no model output is shown for it. Implemented as
+`MIN_EVENTS = 100` in prereg_common.py (study1_rt.py, study2_onset.py; the `--min_events` switch exists only for the synthetic
+tests). The threshold follows the usual minimum for validating a prediction model (at least 100 events; Vergouwe et al.,
+J Clin Epidemiol 2005; Collins et al., Stat Med 2016).
+
+**Why now.** The counts of the sensitivity cohorts (sensitivity_cohorts.py, 2026-12-12; counts only, no model) showed that
+removing the diagnosis route in eICU-CRD (SA3) leaves 125 of 5,308 stays, 7 events after t0 and 8 hospitals: microLab is
+recorded in few eICU-CRD hospitals, so nearly every eICU-CRD stay enters through the diagnosis route. With 7 events neither an
+AUROC nor a contrast is estimable, and a model fitted there would only add noise. **SA3 is therefore reported as not estimable,
+with its counts.** Its question (do retrospective diagnosis entries matter?) is addressed in part by the primary rule itself,
+which already takes the time of the diagnosis entry as the time the infection is known. Every primary and secondary set of the
+primary analysis has more than 100 events (Study 1 at H = 6 h: MIMIC-IV test 275, eICU-CRD 212; Study 2: MIMIC-IV 1,339,
+eICU-CRD 147), so the rule changes nothing there.
+
+**Other counts of the sensitivity cohorts (seen before the freeze).**
+SA1: of the 8,374 MIMIC-IV stays excluded for shock at or before t0, 7,991 (95.4%) were already knowable from data at or
+before t0; 383 are added back as events (eICU-CRD: 601 of 644; 43 added). SA4: 300 of 2,734 MIMIC-IV events (11.0%) disappear
+and 60 move later when only lactate after t0 may qualify (eICU-CRD: 45 of 362 lost, 21 later); events within 6 h fall from
+1,392 to 1,055. SA9: no record would change. The primary onset was reproduced from the hourly tables for every stay
+(0 differences) and the eICU-CRD RT cohort from the raw tables (0 differences).
+
+
+## D8. SA2 uses every administration record: eMAR plus MetaVision ICU antibiotics
+
+**What.** In SA2 the antibiotic time is the time of an administration recorded either in eMAR (as in D4) or in the ICU
+clinical information system (MetaVision, inputevents rows whose ordercategoryname contains "Antibiotics", rows with
+statusdescription "Rewritten" excluded), both restricted to the eMAR-era admissions. `rt_cohort.py --sa2_source emar+icu`
+(default); `--sa2_source emar` keeps the eMAR-only build for description.
+
+**Why.** The first SA2 build with eMAR alone (2026-12-12, counts only; SHA-256 of emar.csv.gz
+1c147c152c8cc12dfb22bd2b26328ec7817100bbcc4e84dd8fcb92960a01fdec, 811,305,629 bytes) kept 13,326 stays against 16,492 for
+the primary cohort of the same eMAR-era admissions (SA2ref): 3,786 SA2ref stays had no qualifying pair once only eMAR
+administrations counted, and 126,303 admissions had an antibiotic administration in eMAR against 234,669 with an
+antibiotic order. MIMIC-IV records ICU medication inputs in the ICU module (MetaVision), so an eMAR-only SA2 would mix the
+question it is meant to answer (order time vs administration time) with a different one (which documentation system holds
+the dose). Using both administration records keeps SA2 on its question. The change was made from these counts, before
+any model was fitted to an SA2 cohort. Of the 12,706 stays in both SA2 (eMAR only) and SA2ref, t0 was unchanged in 8,442,
+later in 2,829 and earlier in 1,435 (median 0 h; 90th percentile 3 h), and 0 records were date-only; the eMAR midnight audit
+ratio was 1.98 (no date-only treatment).
+
+Second SA2 build, eMAR plus MetaVision (2026-12-12, counts only): 128,262 eMAR-era admissions with an antibiotic
+administration (eMAR 126,303; MetaVision 26,200; both 24,241). SA2 cohort 15,991 stays (1,312 with shock after t0) against
+SA2ref 16,492 (1,530); 15,371 in both, 1,121 in SA2ref only (6.8%, against 23% with eMAR alone), 620 in SA2 only. Among
+stays in both, t0 unchanged in 9,623, later in 3,882, earlier in 1,866 (median 0 h, 75th percentile 1 h, 90th percentile
+4 h, maximum 78 h). eMAR midnight audit ratio 2.55, below the limit of 3 (no date-only treatment); 0 date-only cultures.
+
+mimic-code tables (2026-12-12): physionet-data.mimiciv_3_1_derived, _metadata readable: MIMIC-IV 3.1, mimic-code v3.0.0,
+commit f968e7a9ea660351cfbc784e902e39c67da2b92a. Downloaded: sepsis3 32,899 stays; sofa 4,353,889 stay-hours for 40,855 of
+the 40,862 RT candidate stays; vasoactive_agent 580,258 rows for 18,004 stays. No comparison has been run.

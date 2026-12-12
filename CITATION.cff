@@ -18,6 +18,8 @@ authors:
     affiliation: "Department of Electronic and Electrical Engineering, Brunel University of London, United Kingdom"
 repository-code: "https://github.com/JabarAEleiwy-svg/septic-shock-design-effects"
 license: MIT
+version: "2.0.0-prereg"
+date-released: "2026-12-12"
 keywords:
   - septic shock
   - sepsis
