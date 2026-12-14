@@ -281,3 +281,9 @@ that result depends on one partition and seed set.
 **3. Software versions.** The frozen run did not record package versions. posthoc_analyses.py --part versions records the
 Python and package versions of the runtime in which the post-hoc analyses run (posthoc_versions/versions.json); they are reported
 as the versions of that runtime, not as those of the earlier run.
+
+**Change during the run (2026-12-14, memory only).** The first run finished 'versions' and 's7'; the Colab runtime was then reset
+while 'continuous' built its features (all 265,748 MIMIC-IV landmark rows in one call). The features of 'continuous' are now built
+one landmark at a time, with DuckDB limited to 4 GB, and cached on Drive. On the synthetic project the batched build gave results
+identical to the single build (largest difference 0.0). No continuous or theta_cv result had been produced when this was changed;
+the s7 output is kept as produced.
