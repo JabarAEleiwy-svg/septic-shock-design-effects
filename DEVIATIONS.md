@@ -282,8 +282,6 @@ that result depends on one partition and seed set.
 Python and package versions of the runtime in which the post-hoc analyses run (posthoc_versions/versions.json); they are reported
 as the versions of that runtime, not as those of the earlier run.
 
-**Change during the run (2026-12-14, memory only).** The first run finished 'versions' and 's7'; the Colab runtime was then reset
-while 'continuous' built its features (all 265,748 MIMIC-IV landmark rows in one call). The features of 'continuous' are now built
 **Runtime reset during the run (2026-12-14).** The queue finished 'versions' and 's7'; the Colab runtime was then reset while
 'continuous' was building its features, before any 'continuous' result existed. The queue was restarted with the same committed
 code: 'versions' and 's7' were not rerun (their outputs are kept as produced), and 'continuous' and 'theta_cv' ran from the start.
