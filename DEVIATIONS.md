@@ -2,7 +2,7 @@
 
 Registration: OSF https://osf.io/rbkyv (embargoed), registered 2026-12-12.
 Entries D1 to D8 were made **before the code freeze and before any analysis of real outcome labels for Studies 1 and 2**.
-Entries D9 and D10 were made **after the single run**, when the primary results were known; each says so.
+Entries D9 to D11 were made **after the single run**, when the primary results were known; each says so.
 At the time of entries D1 to D8 the authors had seen only the pre-freeze outputs the protocol permits (Section 12): cohort
 counts of the real-time cohort (rt_log.txt, rt_counts.csv), the continuity checks and the builder self-checks. No AUROC,
 contrast or Theta from real labels existed.
@@ -237,3 +237,47 @@ logistic-regression and lactate comparators are not reported.
 
 **What it does not change.** S7 describes baseline performance and enters neither primary hypothesis nor any Section 9
 conclusion. No primary or other secondary result changes.
+
+**Completion (planned 2026-12-14, before it was run).** S7 is computed after all by colab/posthoc_analyses.py --part s7, which
+imports the frozen modules unchanged (SHA-256 checked) and uses exactly the registered definition: design B with all 77 inputs at
+H = 6 h (and 24 h), the seven-variable logistic model of v1.3.3 (age, male, SOFA total, last lactate, minimum MAP, last creatinine,
+vasopressor; median imputation with indicators, standardised, C = 1), lactate alone (development median imputed) and SOFA alone
+(missing = 0); AUROC and AUPRC with 2,000 cluster-bootstrap resamples. The random forest must reproduce the registered design-B
+AUROC (study1_auroc.csv) within 0.002 in every evaluation set, or the script stops and nothing is reported. S7 is then reported
+as "registered, computed after the run (D10)".
+
+
+## D11. Post-hoc analyses requested in review (planned 2026-12-14, recorded BEFORE they were run)
+
+**Status.** Post hoc. Decided after the primary and sensitivity results were known, in response to anticipated referee questions.
+Every table, figure and sentence that uses them carries the label "post hoc (D11)". None can change a registered estimate,
+test or Section 9 conclusion (protocol Section 12). This entry and the code are committed before the analyses are run.
+
+**Code.** colab/posthoc_analyses.py, run once by colab/run_posthoc.py. Both import the frozen modules (scripts/*.py) unchanged and
+stop unless their SHA-256 equals the frozen release. Tested on the synthetic project of tests/test_prereg_main.py (all checks
+reproduced the frozen outputs exactly; restart after interruption gave identical results). Outputs are aggregated only.
+
+**1. Repeated-landmark ("continuous") evaluation of E1.** Question: does the window effect depend on evaluating one prediction
+time per stay? Landmarks j = 0, 4, ..., 48 h after t0. At landmark j a stay is at risk if it has no onset up to t0 + j h and is in
+the ICU at t0 + j + H + 1 h (H = 6 h); it is an event if onset falls in (t0 + j, t0 + j + H]. Design B: window ends at t0 + j + 1 h;
+design C: at t0 + j + H + 1 h; -PL as in Study 1. Random forest with the Study 1 settings, fitted on development-year rows and
+evaluated on temporal-test rows and on eICU-CRD; AUROC pooled over landmarks; paired cluster bootstrap (2,000; patient, or
+hospital in eICU-CRD). Reported: C - B and C-PL - B-PL (the E1 analogue) with 95% CI, and point estimates by landmark where a
+landmark has >= 100 events (D7). Check: landmark 0 must contain exactly the registered Study 1 test-set stays.
+Pre-stated reading: an E1 analogue with a 95% CI excluding 0 means the window effect is not an artefact of single-time-point
+evaluation; one whose CI includes 0 is reported as such and qualifies, but does not replace, the registered E1.
+
+**2. Theta with training and partition variability.** Question: how uncertain is Theta once model training is part of the
+uncertainty? The registered estimator (five patient-grouped folds, incidence-density sampling, random forests averaged over three
+seeds; X - OD-ext; window ends -4, -1, +2 h) is repeated 10 times with new fold partitions (fold seeds 1000-1009) and new seed
+triples (100-102, ..., 127-129). Within-repetition variance: cluster bootstrap by patient (2,000); between-repetition variance:
+spread of the 10 estimates; combined by Rubin's rules (T = W + (1 + 1/R) B; t reference with Rubin's degrees of freedom).
+Reported: mean, range, 95% and 90% intervals, TOST within +/-0.02, the share of variance due to training and partition, and the
+number of repetitions whose bootstrap interval excludes 0. Check: a first run with the registered folds (seed 42) and seeds 42-44
+must reproduce the registered Theta within 0.002.
+Pre-stated reading: the registered Theta and its registered conclusion stand as reported; this interval describes how much of
+that result depends on one partition and seed set.
+
+**3. Software versions.** The frozen run did not record package versions. posthoc_analyses.py --part versions records the
+Python and package versions of the runtime in which the post-hoc analyses run (posthoc_versions/versions.json); they are reported
+as the versions of that runtime, not as those of the earlier run.
