@@ -284,6 +284,6 @@ as the versions of that runtime, not as those of the earlier run.
 
 **Change during the run (2026-12-14, memory only).** The first run finished 'versions' and 's7'; the Colab runtime was then reset
 while 'continuous' built its features (all 265,748 MIMIC-IV landmark rows in one call). The features of 'continuous' are now built
-one landmark at a time, with DuckDB limited to 4 GB, and cached on Drive. On the synthetic project the batched build gave results
-identical to the single build (largest difference 0.0). No continuous or theta_cv result had been produced when this was changed;
-the s7 output is kept as produced.
+**Runtime reset during the run (2026-12-14).** The queue finished 'versions' and 's7'; the Colab runtime was then reset while
+'continuous' was building its features, before any 'continuous' result existed. The queue was restarted with the same committed
+code: 'versions' and 's7' were not rerun (their outputs are kept as produced), and 'continuous' and 'theta_cv' ran from the start.
