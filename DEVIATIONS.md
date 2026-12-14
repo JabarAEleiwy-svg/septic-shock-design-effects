@@ -1,8 +1,9 @@
 # Deviations and clarifications relative to the registered protocol
 
 Registration: OSF https://osf.io/rbkyv (embargoed), registered 2026-12-12.
-Every entry below was made **before the code freeze and before any analysis of real outcome labels for Studies 1 and 2**.
-At the time of these entries the authors had seen only the pre-freeze outputs the protocol permits (Section 12): cohort
+Entries D1 to D8 were made **before the code freeze and before any analysis of real outcome labels for Studies 1 and 2**.
+Entries D9 and D10 were made **after the single run**, when the primary results were known; each says so.
+At the time of entries D1 to D8 the authors had seen only the pre-freeze outputs the protocol permits (Section 12): cohort
 counts of the real-time cohort (rt_log.txt, rt_counts.csv), the continuity checks and the builder self-checks. No AUROC,
 contrast or Theta from real labels existed.
 
@@ -193,3 +194,46 @@ stays in both, t0 unchanged in 9,623, later in 3,882, earlier in 1,866 (median 0
 mimic-code tables (2026-12-12): physionet-data.mimiciv_3_1_derived, _metadata readable: MIMIC-IV 3.1, mimic-code v3.0.0,
 commit f968e7a9ea660351cfbc784e902e39c67da2b92a. Downloaded: sepsis3 32,899 stays; sofa 4,353,889 stay-hours for 40,855 of
 the 40,862 RT candidate stays; vasoactive_agent 580,258 rows for 18,004 stays. No comparison has been run.
+
+## D9. Training-seed range of E1 and Theta (registered reporting item added after the freeze)
+
+**What.** Section 8 registers that training variability of the primary estimates is reported "as the range across training
+seeds 42-44". The frozen code (v2.0.0-prereg) estimates E1 with seed 42 (the Study 1 settings) and Theta from predictions
+averaged over seeds 42-44, as registered, but does not output the per-seed estimates. This omission was found on 2026-12-13,
+after the freeze and after the primary results were seen. It is corrected by `colab/seed_range.py`, which changes no
+character of the frozen code (it checks the SHA-256 of scripts/*.py): Study 1 runs the frozen study1_rt.py once per seed,
+replacing only the seed list passed to prereg_common.fit_predict; Study 2 runs the frozen study2_onset.py with its existing
+`--seeds` option, one seed at a time (primary input set, MIMIC-IV). The seed-42 Study 1 run must reproduce the registered E1
+within 0.002 or the script stops; on synthetic data it reproduced it exactly.
+
+**Run-to-run numerical variation (found 2026-12-14).** study2_SA10 was interrupted (the laptop went to sleep) and re-run by
+run_all.py from the start with the same frozen code and data: the primary-set Theta was +0.0135 (95% CI +0.0030 to +0.0240)
+in the interrupted run and +0.0138 (+0.0035 to +0.0239) in the completed one. The feature builders aggregate in DuckDB,
+which runs in parallel threads, so floating-point sums can differ in their last digits between runs and move a few tree
+splits. Re-runs therefore agree to about 1e-4 in AUROC differences, not bit for bit. This is far below every interval width
+and the SESOI and changes no conclusion; it is reported so that a reader who re-runs the release knows what agreement to
+expect. The reported results are those of the completed runs recorded in run_manifest.csv.
+
+**Result (run 2026-12-14, colab/seed_range.py; aggregated output seed_range/seed_range.csv).** The seed-42 Study 1 run
+reproduced the registered E1 (difference 8.3e-17). Per seed (42 / 43 / 44): E1 (MIMIC-IV temporal test, H = 6 h)
+0.0301 / 0.0332 / 0.0316; S10 0.0438 / 0.0456 / 0.0424; Theta (X-OD-ext, MIMIC-IV, one seed per run) 0.0130 / 0.0127 / 0.0100.
+Range: E1 0.030 to 0.033; S10 0.042 to 0.046; Theta 0.010 to 0.013. With 200 resamples (descriptive only), the 95% interval
+of E1 excluded zero for every seed; that of Theta excluded zero for seeds 42 and 43 but not for seed 44 (-0.0007 to 0.0190).
+
+**What it does not change.** The registered estimates, intervals, p-values, Holm adjustment and Section 9 conclusions are
+those of the frozen run. The seed range is reported next to them as registered and is not used to revise any conclusion.
+
+## D10. Secondary estimand S7 not implemented (omission found after the run)
+
+**What.** Protocol Section 3 registers S7: "Landmark random-forest AUROC, AUPRC and comparators (seven-variable logistic,
+lactate, SOFA) in the real-time cohort". The frozen code (v2.0.0-prereg) does not compute S7, and no earlier entry of this log
+records the omission. It was found on 2026-12-14 while the table mapping every registered estimand to its reported result
+(protocol Section 12, Reporting) was prepared, after the primary and sensitivity results had been seen.
+
+**What is reported instead.** S7 is reported as not computed. Two of its parts are available from other registered outputs and
+are cited only as such: the random-forest AUROC of design B with all inputs at H = 6 h in the MIMIC-IV temporal test set
+(0.862; study1_auroc.csv), and the AUROC of SOFA at t0 for shock within 6 h (0.510; concordance analysis). AUPRC and the
+logistic-regression and lactate comparators are not reported.
+
+**What it does not change.** S7 describes baseline performance and enters neither primary hypothesis nor any Section 9
+conclusion. No primary or other secondary result changes.
