@@ -2,7 +2,7 @@
 
 Registration: OSF https://osf.io/rbkyv (embargoed at registration; public since 2026-12-14), registered 2026-12-12 at 00:15 UTC; code freeze 2026-12-12 at 21:51 UTC (commit f2b818b).
 Entries D1 to D8 were made **before the code freeze and before any analysis of real outcome labels for Studies 1 and 2**.
-Entries D9 to D11 were made **after the single run**, when the primary results were known; each says so.
+Entries D9 to D12 were made **after the single run**, when the primary results were known; each says so.
 At the time of entries D1 to D8 the authors had seen only the pre-freeze outputs the protocol permits (Section 12): cohort
 counts of the real-time cohort (rt_log.txt, rt_counts.csv), the continuity checks and the builder self-checks. No AUROC,
 contrast or Theta from real labels existed.
@@ -289,6 +289,14 @@ as the versions of that runtime, not as those of the earlier run.
 code: 'versions' and 's7' were not rerun (their outputs are kept as produced), and 'continuous' and 'theta_cv' ran from the start.
 
 **Result (run 2026-12-14; aggregated outputs posthoc_continuous/, posthoc_theta_cv/, posthoc_versions/).** Every check passed. (1) Repeated landmarks: landmark 0 contained the 6,330 registered Study 1 test stays; MIMIC-IV 265,748 rows from 30,134 stays (test: 60,015 rows, 6,330 stays, 679 event rows), eICU-CRD 47,221 rows from 5,098 stays (418 event rows). C-PL minus B-PL (E1 analogue): 0.0459 (0.0342 to 0.0576) in MIMIC-IV and 0.0431 (0.0288 to 0.0589) in eICU-CRD; C minus B 0.1191 and 0.0882. Only landmark 0 had at least 100 events, so no later landmark is estimated separately (D7). Under the pre-stated reading, the window effect is not an artefact of single-time-point evaluation. (2) Theta: the check run with the registered folds and seeds gave 0.0121 (registered 0.0121); the ten repetitions gave 0.0101 to 0.0170 (mean 0.0140), each with a bootstrap interval excluding 0. Rubin's rules: 95% CI 0.0027 to 0.0253, 90% CI 0.0045 to 0.0235 (not equivalent within +/-0.02), 19.2% of the total variance from training and partition, df 244. Under the pre-stated reading, the registered Theta stands as reported and does not depend on one partition or seed set; its dependence on the learner, window length and evaluation scheme (SA5-SA7) is unchanged. (3) Versions of the post-hoc runtime: Python 3.13.18, numpy 2.4.6, pandas 2.2.3, scipy 1.16.3, scikit-learn 1.6.1, lightgbm 4.6.0, duckdb 1.3.2, pyarrow 23.0.1; frozen scripts SHA-256 7de74a7f...bbad60.
+
+## D12. Two registered items missing from the report (found 2026-12-21, after the run)
+
+**What.** The registration states that stays with a vasopressor but no qualifying lactate count as non-events and that "their number is reported". It also describes a replication in a third, non-US database, conditional on feasibility criteria. Neither had been reported, and no earlier entry of this log mentioned them. This was found on 2026-12-21, when the manuscript was compared with the text of the registration.
+
+**Completion.** The number was counted from the cohort files and the hourly tables of the frozen run by colab/registered_counts.py; no model was fitted. The count reproduced the cohort sizes (31,026 and 5,308) and the events after t0 (2,734 and 362). MIMIC-IV: 8,143 stays had a vasopressor after t0; 5,409 of them (17.4% of the cohort) had no qualifying lactate, 1,194 with no lactate within 6 h of a vasopressor hour and 4,215 with no value above 2 mmol/L in that window. eICU-CRD: 1,200 stays had a vasopressor after t0; 838 (15.8% of the cohort) had no qualifying lactate, 401 and 437 respectively. The same script counted the eICU-CRD hospitals with no recorded vasopressor in any candidate stay: 40 of 111, with 1,264 of the 5,308 stays; and the stays without a recorded hospital discharge status: 41. The third-database replication was not carried out: all analyses used MIMIC-IV and eICU-CRD only.
+
+**What it does not change.** No estimate, interval, p-value or Section 9 conclusion. The counts describe the outcome definition and the recording of vasopressors, and are reported as limitations.
 
 ## Note on the registration text (added 2026-12-20)
 

@@ -8,6 +8,7 @@
 - `DEVIATIONS.md`: title of D11 corrected ("in anticipation of peer review"), with a dated note; times of registration and
   code freeze added; OSF update of
   2026-12-21 recorded.
+- `DEVIATIONS.md`: D12 (two registered items missing from the report); `colab/registered_counts.py` (new): the counts reported in D12.
 - No file in `scripts/` was changed: SHA-256 7de74a7ffe8363942b60ec8f2b3c15691603af07f9fd3341dbe00dfffabbad60, as in the frozen release.
 
 ## v2.0.0-prereg (2026-12-12): code freeze of the pre-registered analyses

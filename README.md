@@ -4,7 +4,7 @@ Code for the manuscript "Predictor-window timing and outcome overlap inflate app
 
 - **Pre-registration:** OSF, https://osf.io/rbkyv (registered 12 December 2026, 00:15 UTC; public since 14 December 2026).
 - **Frozen analysis code:** release `v2.0.0-prereg`, commit `bb517e4`, https://doi.org/10.5281/zenodo.25137364.
-- **Deviations and post-hoc analyses:** [`DEVIATIONS.md`](DEVIATIONS.md) (D1 to D11).
+- **Deviations and post-hoc analyses:** [`DEVIATIONS.md`](DEVIATIONS.md) (D1 to D12).
 
 The repository also holds the code of the earlier analysis (releases v1.0.0 to v1.3.3), which was not pre-registered. In the sections marked v1.x, "the manuscript" means the earlier manuscript, "Predictor timing, outcome overlap and lead time shape apparent septic-shock prediction performance: a controlled analysis in MIMIC-IV and eICU-CRD".
 
@@ -34,7 +34,7 @@ The repository also holds the code of the earlier analysis (releases v1.0.0 to v
 
 Studies 1 and 2 of the pre-registration on OSF (https://osf.io/rbkyv, public). This release is the **code freeze**: the
 analyses of real outcome labels were run once, with this code only, after the release. Deviations and clarifications made
-before the freeze (D1 to D8) and after the run (D9 to D11) are listed, with their reasons, in `DEVIATIONS.md`; the calibration of the bootstrap by simulation is in
+before the freeze (D1 to D8) and after the run (D9 to D12) are listed, with their reasons, in `DEVIATIONS.md`; the calibration of the bootstrap by simulation is in
 `VALIDATION_simulations.md`. SHA-256 of `scripts/*.py` (file name and content, sorted by name; `colab/run_all.py` checks it):
 `7de74a7ffe8363942b60ec8f2b3c15691603af07f9fd3341dbe00dfffabbad60`.
 
@@ -52,6 +52,7 @@ before the freeze (D1 to D8) and after the run (D9 to D11) are listed, with thei
 | `colab/` | Helpers used in Google Colab: data set-up, cohort build, permuted-label dry run, sensitivity cohorts, SA2, and `run_all.py`, which runs the single real run in a fixed order, refuses any other code version and records the code SHA-256 of every run in `run_manifest.csv`. |
 | `colab/seed_range.py` | Added after the run (D9): range of E1 and Theta across training seeds 42 to 44. Leaves `scripts/*.py` unchanged. |
 | `colab/posthoc_analyses.py`, `colab/run_posthoc.py` | Added after the run: registered estimand S7 (D10) and the post-hoc analyses (D11). Import the frozen modules unchanged and check their SHA-256. |
+| `colab/registered_counts.py` | Added after the run (D12): counts of stays with a vasopressor but no qualifying lactate, eICU-CRD hospitals without a recorded vasopressor, and eICU-CRD discharge status. No model is fitted. |
 
 Order: `colab/setup_data.py` -> `colab/run_rt.py` -> `scripts/rt_features_check.py` -> `colab/run_sa_prep.py` -> `colab/run_sa2.py`
 -> `scripts/get_mimic_code_tables.py` (all before the freeze; counts only) -> after the release: `colab/run_all.py --confirm_frozen v2.0.0-prereg`
