@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this code, please cite the archived release (Zenodo) and the manuscript."
 title: "Septic shock prediction: design effects in MIMIC-IV and eICU-CRD"
 abstract: >-
-  Code for the manuscript "Predictor timing, outcome overlap and lead time shape
-  apparent septic-shock prediction performance: a controlled analysis in MIMIC-IV
-  and eICU-CRD". No patient-level data, predictions or trained models are included.
+  Code for the manuscript "Predictor-window timing and outcome overlap inflate
+  apparent septic-shock prediction performance: a pre-registered analysis in
+  MIMIC-IV and eICU-CRD". No patient-level data, predictions or trained models are included.
 type: software
 authors:
   - family-names: Eleiwy

@@ -1,10 +1,16 @@
 # Septic shock prediction: design effects in MIMIC-IV and eICU-CRD
 
-Code for the manuscript "Predictor timing, outcome overlap and lead time shape apparent septic-shock prediction performance: a controlled analysis in MIMIC-IV and eICU-CRD". The study quantifies design effects within one cohort; it does not show that published results are inflated.
+Code for the manuscript "Predictor-window timing and outcome overlap inflate apparent septic-shock prediction performance: a pre-registered analysis in MIMIC-IV and eICU-CRD" (Jabbar Abed Eleiwy and John Cosmas). The study measures how two design choices change apparent discrimination within one cohort: where the predictor window ends, and whether the predictors overlap the outcome. It does not show that any particular published result is inflated.
+
+- **Pre-registration:** OSF, https://osf.io/rbkyv (registered 12 December 2026, 00:15 UTC; public since 14 December 2026).
+- **Frozen analysis code:** release `v2.0.0-prereg`, commit `bb517e4`, https://doi.org/10.5281/zenodo.25137364.
+- **Deviations and post-hoc analyses:** [`DEVIATIONS.md`](DEVIATIONS.md) (D1 to D11).
+
+The repository also holds the code of the earlier analysis (releases v1.0.0 to v1.3.3), which was not pre-registered. In the sections marked v1.x, "the manuscript" means the earlier manuscript, "Predictor timing, outcome overlap and lead time shape apparent septic-shock prediction performance: a controlled analysis in MIMIC-IV and eICU-CRD".
 
 **No patient-level data, predictions or trained models are in this repository.** MIMIC-IV v3.1 and eICU-CRD v2.0 are available only to credentialed users through PhysioNet (https://physionet.org). Anyone who runs this code needs their own approved access.
 
-## Contents
+## Contents of the earlier analysis (v1.x)
 
 | File | Purpose |
 |---|---|
@@ -26,9 +32,9 @@ Code for the manuscript "Predictor timing, outcome overlap and lead time shape a
 
 ## Pre-registered analyses (release v2.0.0-prereg)
 
-Studies 1 and 2 of the pre-registration on OSF (https://osf.io/rbkyv, embargoed). This release is the **code freeze**: the
-analyses of real outcome labels are run once, with this code only, after the release. Deviations and clarifications made
-before the freeze are listed, with their reasons, in `DEVIATIONS.md`; the calibration of the bootstrap by simulation is in
+Studies 1 and 2 of the pre-registration on OSF (https://osf.io/rbkyv, public). This release is the **code freeze**: the
+analyses of real outcome labels were run once, with this code only, after the release. Deviations and clarifications made
+before the freeze (D1 to D8) and after the run (D9 to D11) are listed, with their reasons, in `DEVIATIONS.md`; the calibration of the bootstrap by simulation is in
 `VALIDATION_simulations.md`. SHA-256 of `scripts/*.py` (file name and content, sorted by name; `colab/run_all.py` checks it):
 `7de74a7ffe8363942b60ec8f2b3c15691603af07f9fd3341dbe00dfffabbad60`.
 
@@ -44,9 +50,12 @@ before the freeze are listed, with their reasons, in `DEVIATIONS.md`; the calibr
 | `scripts/get_mimic_code_tables.py`, `scripts/concordance_mimic_code.py` | Ancillary concordance with the MIMIC Code Repository concepts (MIMIC-IV v3.1). |
 | `tests/test_rt_cohort*.py`, `tests/test_prereg*.py`, `tests/test_sensitivity.py` | Synthetic-data tests of every rule and of every script from the command line. No patient data. |
 | `colab/` | Helpers used in Google Colab: data set-up, cohort build, permuted-label dry run, sensitivity cohorts, SA2, and `run_all.py`, which runs the single real run in a fixed order, refuses any other code version and records the code SHA-256 of every run in `run_manifest.csv`. |
+| `colab/seed_range.py` | Added after the run (D9): range of E1 and Theta across training seeds 42 to 44. Leaves `scripts/*.py` unchanged. |
+| `colab/posthoc_analyses.py`, `colab/run_posthoc.py` | Added after the run: registered estimand S7 (D10) and the post-hoc analyses (D11). Import the frozen modules unchanged and check their SHA-256. |
 
 Order: `colab/setup_data.py` -> `colab/run_rt.py` -> `scripts/rt_features_check.py` -> `colab/run_sa_prep.py` -> `colab/run_sa2.py`
--> `scripts/get_mimic_code_tables.py` (all before the freeze; counts only) -> after the release: `colab/run_all.py --confirm_frozen v2.0.0-prereg`.
+-> `scripts/get_mimic_code_tables.py` (all before the freeze; counts only) -> after the release: `colab/run_all.py --confirm_frozen v2.0.0-prereg`
+-> `colab/seed_range.py` -> `colab/run_posthoc.py`.
 
 ## Order of execution (v1.x, manuscript version 1)
 
@@ -69,4 +78,4 @@ Aggregated tables and figures only (CSV, PNG, `results_summary.txt`, `results_st
 
 - Data: PhysioNet credentialed data use agreements (MIMIC-IV, eICU-CRD).
 - Licence: MIT (see `LICENSE`).
-- Citation: cite the Zenodo record of the release you use. v1.0.0: 10.5281/zenodo.23823508; v1.1.0: 10.5281/zenodo.23966353; v1.2.0: 10.5281/zenodo.24053027; v1.3.0: 10.5281/zenodo.24221633; later releases have their own Zenodo records; v2.0.0-prereg is the pre-registered code freeze.
+- Citation: cite the Zenodo record of the release you use. v1.0.0: 10.5281/zenodo.23823508; v1.1.0: 10.5281/zenodo.23966353; v1.2.0: 10.5281/zenodo.24053027; v1.3.0: 10.5281/zenodo.24221633; v1.3.2: 10.5281/zenodo.24368485; v1.3.3: 10.5281/zenodo.24380922; v2.0.0-prereg (the pre-registered code freeze): 10.5281/zenodo.25137364.

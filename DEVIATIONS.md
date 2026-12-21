@@ -1,6 +1,6 @@
 # Deviations and clarifications relative to the registered protocol
 
-Registration: OSF https://osf.io/rbkyv (embargoed at registration; public since 2026-12-14), registered 2026-12-12.
+Registration: OSF https://osf.io/rbkyv (embargoed at registration; public since 2026-12-14), registered 2026-12-12 at 00:15 UTC; code freeze 2026-12-12 at 21:51 UTC (commit f2b818b).
 Entries D1 to D8 were made **before the code freeze and before any analysis of real outcome labels for Studies 1 and 2**.
 Entries D9 to D11 were made **after the single run**, when the primary results were known; each says so.
 At the time of entries D1 to D8 the authors had seen only the pre-freeze outputs the protocol permits (Section 12): cohort
@@ -249,7 +249,7 @@ as "registered, computed after the run (D10)".
 **Result (run 2026-12-14; aggregated output posthoc_s7/).** All four checks passed: the random forest reproduced the registered design-B AUROC (MIMIC-IV test 0.8616 at H = 6 h and 0.8082 at 24 h; eICU-CRD 0.8481 and 0.8301). MIMIC-IV temporal test, H = 6 h (6,330 stays, 275 events): random forest AUROC 0.8616 (0.8378 to 0.8838), AUPRC 0.3216 (0.2663 to 0.3823); seven-variable logistic 0.7864 / 0.1713; lactate alone 0.7824 / 0.1205; SOFA alone 0.4329 / 0.0381 (AUROC / AUPRC); eICU-CRD external, H = 6 h (5,098 stays, 212 events): random forest AUROC 0.8481 (0.8096 to 0.8804), AUPRC 0.1825 (0.1277 to 0.2524); seven-variable logistic 0.8040 / 0.1400; lactate alone 0.8030 / 0.1404; SOFA alone 0.6471 / 0.0646 (AUROC / AUPRC); MIMIC-IV temporal test, H = 24 h (5,322 stays, 399 events): random forest AUROC 0.8082 (0.7855 to 0.8290), AUPRC 0.3130 (0.2704 to 0.3630); seven-variable logistic 0.7512 / 0.2044; lactate alone 0.7302 / 0.1656; SOFA alone 0.4865 / 0.0782 (AUROC / AUPRC); eICU-CRD external, H = 24 h (4,145 stays, 262 events): random forest AUROC 0.8301 (0.7910 to 0.8599), AUPRC 0.2527 (0.1820 to 0.3407); seven-variable logistic 0.7954 / 0.1939; lactate alone 0.7748 / 0.1847; SOFA alone 0.6219 / 0.0898 (AUROC / AUPRC). Random forest minus seven-variable logistic, AUROC: 0.0752 (0.0543 to 0.0984) in MIMIC-IV and 0.0442 (0.0178 to 0.0721) in eICU-CRD at H = 6 h. SOFA alone uses the registered rule that a missing SOFA scores 0; on the 6,067 MIMIC-IV test stays with a SOFA from both derivations the concordance analysis gave 0.510, and the 263 other stays included 80 events (30%).
 
 
-## D11. Post-hoc analyses requested in review (planned 2026-12-14, recorded BEFORE they were run)
+## D11. Post-hoc analyses added in anticipation of peer review (planned 2026-12-14, recorded BEFORE they were run)
 
 **Status.** Post hoc. Decided after the primary and sensitivity results were known, in response to anticipated referee questions.
 Every table, figure and sentence that uses them carries the label "post hoc (D11)". None can change a registered estimate,
@@ -292,4 +292,9 @@ code: 'versions' and 's7' were not rerun (their outputs are kept as produced), a
 
 ## Note on the registration text (added 2026-12-20)
 
-**Not a deviation.** The "Access Date" field of the OSF registration (osf.io/rbkyv) states that the MIMIC-IV prescriptions and microbiologyevents tables "were downloaded separately on [DATE]". The placeholder was not filled in before submission, and a submitted registration cannot be edited, so the dates are recorded here. The files used in the analyses were saved to the Google Drive used for the runs on 8 October 2026 (microbiologyevents.csv.gz) and 9 October 2026 (prescriptions.csv.gz), according to the Google Drive creation dates. Both dates precede the registration (2026-12-12) and the code freeze. No analysis, file or result is affected.
+**Not a deviation.** The "Access Date" field of the OSF registration (osf.io/rbkyv) states that the MIMIC-IV prescriptions and microbiologyevents tables "were downloaded separately on [DATE]". The placeholder was not filled in before submission, so the dates are recorded here. The registration was corrected by a formal OSF update on 2026-12-21, which filled in these dates and removed a drafting note left by mistake under "Prior Publication/Dissemination"; no hypothesis, design, outcome or analysis was changed. The files used in the analyses were saved to the Google Drive used for the runs on 8 October 2026 (microbiologyevents.csv.gz) and 9 October 2026 (prescriptions.csv.gz), according to the Google Drive creation dates. Both dates precede the registration (2026-12-12) and the code freeze. No analysis, file or result is affected.
+
+## Note on the title of D11 (added 2026-12-21)
+
+**Not a deviation.** The title of D11 read "Post-hoc analyses requested in review". The Status paragraph of the same entry has always
+stated that the analyses answered questions *anticipated* from referees. The title now agrees with it. The plan, the code, the results and the date of the entry are unchanged.
