@@ -302,6 +302,28 @@ code: 'versions' and 's7' were not rerun (their outputs are kept as produced), a
 
 **What it does not change.** No estimate, interval, p-value or Section 9 conclusion.
 
+## D13. Final checks, planned before they were run (post hoc; plan written 2026-12-22)
+
+**Why.** A critical reading of the manuscript, made with all registered and earlier post-hoc results known, left objections that the data can answer. This plan, the script (colab/final_checks.py) and its synthetic test (colab/test_final_checks.py) are committed before the script is run on real data. These analyses are post hoc. They cannot change a registered conclusion (Section 9 of the protocol), and they are reported whatever they show.
+
+**Common rules.** The frozen scripts are imported unchanged and their SHA-256 is checked. H = 6 h; random forest with the registered settings and seed 42 (seeds 42 to 44 for Theta); 2,000 paired cluster-bootstrap resamples, by patient in MIMIC-IV and by hospital in eICU-CRD; no estimate with fewer than 100 events (D7); no adjustment for multiplicity. Each part first reproduces the registered estimates within 0.002, and stops if it cannot.
+
+**(a) E1 without haemodynamic inputs.** E1 is repeated after also removing the 16 heart-rate and blood-pressure summaries from both designs (-PL -HD), and with the registered set X-OD-ext-HD. Sets: MIMIC-IV temporal test (main), all years cross-fitted, eICU-CRD. The change in E1 is reported with its interval. Question: is the residual window effect only the response of the circulation to a vasopressor already started?
+
+**(b) eICU-CRD hospitals that recorded a vasopressor.** E1 is repeated in the hospitals with at least one vasopressor hour in any candidate stay (71 of 111, D12). The models are not refitted. Theta (S5) is repeated with events and controls sampled in these hospitals.
+
+**(c) Laboratory values at their release time.** In MIMIC-IV, laboratory values, and the SOFA components computed from them, are placed at the time the result was released (storetime) instead of the time the specimen was taken. A value without a release time keeps its specimen time. Cohort, index hour and outcome stay as registered. E1 is repeated in the temporal test set and cross-fitted, with and without haemodynamic inputs, and Theta is repeated. First, the same code with specimen times must reproduce the frozen inputs (at least 99.9% equal values; 99% for last values, where two results can share a time). eICU-CRD is not included.
+
+**(d) Calibration and net benefit.** For design B (all inputs, and -PL) in the temporal test set and eICU-CRD: observed-to-expected ratio, intercept, slope, Brier and scaled Brier score, observed risk by risk group (at least 10 events per group), and net benefit at thresholds of 2, 5, 10 and 20% against treating all or none. The forests use balanced class weights, so raw outputs are expected to be too high; they are reported raw and after logistic recalibration fitted on cross-fitted development predictions only.
+
+**(e) Vasopressor without a qualifying lactate.** Non-events with a vasopressor hour in (t0, t0 + 6 h] are left out of training and evaluation, and E1 is repeated. Question: do these stays, which the definition counts as non-events, drive E1?
+
+**(f) Sex and age.** E1 and the contrast with all inputs are reported in women, men, and patients under 65 and 65 or over, with the same models, where there are at least 100 events.
+
+**How the results will be read (fixed now).** For (a), (b), (c) and (e): if the 95% interval of E1 lies above 0, the text says that the window effect persists under that check; if it includes 0, the text says that the effect was not shown under that check, and the abstract and conclusion are narrowed accordingly. In MIMIC-IV the temporal test set decides, and the cross-fitted estimate is supporting. For (a), if the interval of -PL -HD includes 0 in the temporal test set, the residual effect is described as carried mainly by haemodynamic inputs, which may reflect treatment. For Theta, an interval that includes 0 is stated as such. Parts (d) and (f) are descriptive.
+
+**Result.** To be added after the run.
+
 ## Note on the registration text (added 2026-12-20)
 
 **Not a deviation.** The "Access Date" field of the OSF registration (osf.io/rbkyv) states that the MIMIC-IV prescriptions and microbiologyevents tables "were downloaded separately on [DATE]". The placeholder was not filled in before submission, so the dates are recorded here. The registration was corrected by a formal OSF update on 2026-12-21, which filled in these dates and removed a drafting note left by mistake under "Prior Publication/Dissemination"; no hypothesis, design, outcome or analysis was changed. The files used in the analyses were saved to the Google Drive used for the runs on 8 October 2026 (microbiologyevents.csv.gz) and 9 October 2026 (prescriptions.csv.gz), according to the Google Drive creation dates. Both dates precede the registration (2026-12-12) and the code freeze. No analysis, file or result is affected.
