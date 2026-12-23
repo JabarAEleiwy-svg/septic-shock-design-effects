@@ -8,7 +8,8 @@ Parts, in this order; a finished part is skipped when the script is started agai
            benefit of design B; (e) non-events with a vasopressor but no qualifying lactate left out; (f) sex and age groups
   release  (c) E1 with laboratory values placed at their release time
   theta    Theta with release times (MIMIC-IV) and in the recording hospitals (eICU-CRD)
-Each part first reproduces the registered estimates (tolerance 0.002) and stops if it cannot."""
+Each part first reproduces the registered estimates (tolerance 0.002) and stops if it cannot.  Exception (amendment of D13): Theta in
+eICU-CRD, whose run-to-run range is measured with five rebuilds and reported next to the registered value."""
 import argparse, glob, json, os, subprocess, sys, time, zipfile
 if os.path.isdir("/content") and not os.path.isdir("/content/drive/MyDrive"):
     from google.colab import drive; drive.mount("/content/drive")
@@ -300,31 +301,42 @@ def part_theta(a):
                                  for j, (q, v) in enumerate((("Theta", A[2] - 2 * A[-1] + A[-4]), ("pre-onset step", A[-1] - A[-4])))]
     y = Sm.y.values; F0 = frames(); P0 = s2.curves(Sm, F0, {pr: sets[pr]}, fl, dl, "RF", seeds, True, a.trees); R = theta(y, Sm.subject_id.values, {d: P0[pr, d] for d in dl}, 6300, analysis="registered, repeated", database="MIMIC-IV", input_set=pr)
     want = json.load(open(f"{a.out}/study2/study2_primary.json"))["estimate"]; stop_or_warn(abs(R[0]["estimate"] - want) <= TOL, a, say, f"Theta {R[0]['estimate']:.4f} (registered {want:.4f})")
+    # eICU-CRD before the release clock replaces the laboratory tables.  Amendment of D13 (2026-12-22): the frozen estimate rests on 147 events and
+    # on "last" values that can be tied in time, so the run-to-run range is measured (a.repeats rebuilds) instead of stopping at 0.002.
+    se = e.copy(); se["o"] = se.hours_to_shock.where(se.shock == 1); se["icu_h"] = se.outoffset / 60.0 - se.t0_hr; se["fold"] = 0; rec = recording_hospitals(a, con)[0]
+    T = pd.read_csv(f"{a.out}/study2/study2_theta.csv"); T = T[(T.database == "eICU-CRD") & (T.quantity == "Theta")].set_index("input_set").estimate
+    V, prev = [], {}
+    for rep in range(a.repeats):
+        Ftr = F0 if rep == 0 else frames(); use = sets if rep == 0 else {pr: sets[pr]}
+        models = {(s, d): [pc.make_rf(k, True, a.trees).fit(Ftr[d][cols], y) for k in seeds] for s, cols in use.items() for d in dl}
+        for name, d0 in (("all hospitals, repeated", se), ("recording hospitals", se[se.hospitalid.isin(rec)])):
+            Se = s2.sample(d0.assign(subject_id=d0.stay_id), 5)
+            if Se.y.sum() < a.min_events: say(f"eICU-CRD {name}: fewer than {a.min_events} events, not estimated (D7)"); continue
+            be = Se.merge(d0[["stay_id", "hospitalid", "t0_hr", "age", "male"]], on="stay_id", how="left")
+            Fe = {d: pc.clean(be[["rid", "age", "male"]].merge(pc.features_eicu(con, be.assign(wend_hr=be.t0_hr + be.r + d), 24), on="rid", how="left").sort_values("rid").reset_index(drop=True)) for d in dl}
+            for s, cols in use.items():
+                P = {d: np.mean([q.predict_proba(Fe[d][cols])[:, 1] for q in models[s, d]], axis=0) for d in dl}
+                f = {d: ph.FastAUC(Se.y.values, P[d])() for d in dl}; th = f[2] - 2 * f[-1] + f[-4]
+                dif = np.nan
+                if rep and s == pr: dif = 1 - np.mean([compare(prev[name][d], Fe[d], cols).share_equal.mean() for d in dl])
+                V.append(dict(repeat=rep + 1, hospitals=name, input_set=s, theta=th, A_minus4=f[-4], A_minus1=f[-1], A_plus2=f[2], registered=T.get(s, np.nan) if name.startswith("all") else np.nan, share_of_values_changed=dif))
+                if rep == 0: R += theta(Se.y.values, be.hospitalid.values, P, 6310, analysis=name, database="eICU-CRD", input_set=s)
+            if rep == 0: prev[name] = Fe
+        if rep: say(f"repeat {rep + 1}: share of training values changed by the rebuild {1 - np.mean([compare(F0[d], Ftr[d], sets[pr]).share_equal.mean() for d in dl]):.6f}")
+        o.save(pd.DataFrame(V), "theta_eicu_repeats"); o.save(pd.DataFrame(R), "theta")
+    V = pd.DataFrame(V); say("\nTHETA IN eICU-CRD, REPEATED BUILDS AND FITS\n" + V.round(5).to_string(index=False)); q = V[V.hospitals.str.startswith("all") & (V.input_set == pr)].theta
+    if len(q): say(f"registered {T.get(pr, np.nan):.4f}; range over {len(q)} repeats {q.min():.4f} to {q.max():.4f}")
     released(a, con, m, False); F1 = frames()
     for d in dl: check_clock(a, o, F0[d], F1[d], sets[pr])
     released(a, con, m, True); F2 = frames(); P2 = s2.curves(Sm, F2, {pr: sets[pr]}, fl, dl, "RF", seeds, True, a.trees)
     R += theta(y, Sm.subject_id.values, {d: P2[pr, d] for d in dl}, 6300, analysis="release time", database="MIMIC-IV", input_set=pr); say("release-time Theta done")
-    se = e.copy(); se["o"] = se.hours_to_shock.where(se.shock == 1); se["icu_h"] = se.outoffset / 60.0 - se.t0_hr; se["fold"] = 0; rec = recording_hospitals(a, con)[0]
-    T = pd.read_csv(f"{a.out}/study2/study2_theta.csv"); T = T[(T.database == "eICU-CRD") & (T.quantity == "Theta")].set_index("input_set").estimate
-    models = {}
-    for name, d0 in (("all hospitals, repeated", se), ("recording hospitals", se[se.hospitalid.isin(rec)])):
-        Se = s2.sample(d0.assign(subject_id=d0.stay_id), 5)
-        if Se.y.sum() < a.min_events: say(f"eICU-CRD {name}: fewer than {a.min_events} events, not estimated (D7)"); continue
-        be = Se.merge(d0[["stay_id", "hospitalid", "t0_hr", "age", "male"]], on="stay_id", how="left")
-        Fe = {d: pc.clean(be[["rid", "age", "male"]].merge(pc.features_eicu(con, be.assign(wend_hr=be.t0_hr + be.r + d), 24), on="rid", how="left").sort_values("rid").reset_index(drop=True)) for d in dl}
-        for s, cols in sets.items():
-            P = {}
-            for d in dl:
-                if (s, d) not in models: models[s, d] = [pc.make_rf(k, True, a.trees).fit(F0[d][cols], y) for k in seeds]
-                P[d] = np.mean([q.predict_proba(Fe[d][cols])[:, 1] for q in models[s, d]], axis=0)
-            r = theta(Se.y.values, be.hospitalid.values, P, 6310, analysis=name, database="eICU-CRD", input_set=s); R += r
-            if name.startswith("all") and s in T.index: stop_or_warn(abs(r[0]["estimate"] - T[s]) <= TOL, a, say, f"eICU-CRD Theta, {s}: {r[0]['estimate']:.4f} (registered {T[s]:.4f})")
     R = pd.DataFrame(R); o.save(R, "theta"); say("\nTHETA\n" + R[["database", "analysis", "input_set", "quantity", "events", "control_rows", "A_minus4", "A_minus1", "A_plus2", "estimate", "ci95_lo", "ci95_hi", "p_two_sided"]].round(4).to_string(index=False))
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default=os.environ.get("RT_OUT", "/content/drive/MyDrive/sepsis_project"))
     ap.add_argument("--nboot", type=int, default=2000); ap.add_argument("--trees", type=int, default=500); ap.add_argument("--min_events", type=int, default=100)
+    ap.add_argument("--repeats", type=int, default=5, help="rebuilds and refits of the eICU-CRD Theta")
     ap.add_argument("--labevents", default=""); ap.add_argument("--parts", default="labs,study1,release,theta"); ap.add_argument("--test_mode", action="store_true", help="synthetic tests only")
     a = ap.parse_args(argv)
     if ph.frozen_hash() != ph.FROZEN and not a.test_mode: sys.exit("STOP: scripts/*.py are not the frozen release v2.0.0-prereg.")

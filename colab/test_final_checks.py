@@ -48,6 +48,9 @@ try:
     a = R[(R.dataset == fc.TEST) & (R.analysis == "-PL (E1)") & R.block.str.startswith("a.")].estimate.iloc[0]; check("E1 equals the frozen script", abs(a - p1[(p1.dataset == fc.TEST) & (p1.contrast == "C-PL minus B-PL")].estimate.iloc[0]) < 1e-6)
     check("the change in E1 is reported for both reduced sets in all three evaluation sets", R.analysis.str.startswith("E1 minus").sum() == 6, R.analysis.tolist())
     h = R[(R.dataset == fc.TEST) & (R.analysis == "-PL -HD") & R.block.str.startswith("a.")].estimate.iloc[0]; check("the planted heart-rate signal disappears without haemodynamic inputs", a > 0.05 and abs(h) < 0.09 and h < a / 2, (a, h))
+    V = pd.read_csv(f"{out}/final_checks/theta/theta_eicu_repeats.csv"); T = pd.read_csv(f"{out}/study2/study2_theta.csv"); T = T[(T.database == "eICU-CRD") & (T.quantity == "Theta") & (T.input_set == "X-OD-ext")].estimate.iloc[0]
+    v = V[(V.hospitals.str.startswith("all")) & (V.input_set == "X-OD-ext")].theta; check("eICU-CRD Theta equals the frozen script when no values are tied, in every repeat", len(v) == 5 and np.allclose(v, T, atol=1e-6), (v.tolist(), T))
+    Q = pd.read_csv(f"{out}/final_checks/theta/theta.csv"); check("Theta table: registered, release time, all and recording hospitals", set(Q.analysis) == {"registered, repeated", "release time", "all hospitals, repeated", "recording hospitals"}, Q.analysis.unique())
     check("no earlier file was changed", all(os.path.getmtime(os.path.join(d, f)) == before[f] for d, _, fs in os.walk(out) for f in fs if "final_checks" not in d and f in before))
     c, so2, _ = tm.run(cmd); check("a second start skips finished parts and prints the summary", c == 0 and so2.count("already finished") == 4 and "FINAL SUMMARY" in so2)
 finally: shutil.rmtree(root, ignore_errors=True)
