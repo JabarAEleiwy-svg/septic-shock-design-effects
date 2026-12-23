@@ -1,5 +1,13 @@
 # Changelog
 
+## Post-hoc final checks (2026-12-22 and 2026-12-23, after v2.0.0-prereg)
+
+- `DEVIATIONS.md`: D13 (plan and reading rules committed before the run; amendment before part theta was run again; results).
+- `colab/final_checks.py` and `colab/test_final_checks.py` (new): the final checks and their synthetic test. The frozen scripts are imported unchanged.
+- `DEVIATIONS.md`: D14 (limits for pairing antibiotics and cultures in MIMIC-IV are the reverse of the published rule).
+- `README.md`: authorship note.
+- No file in `scripts/` was changed (same SHA-256 as the frozen release).
+
 ## Documentation only (2026-12-21, after v2.0.0-prereg)
 
 - `README.md`: title of the current manuscript, public status and date of the OSF registration, DOIs of releases v1.3.2, v1.3.3 and

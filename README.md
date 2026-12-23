@@ -4,7 +4,7 @@ Code for the manuscript "Predictor-window timing and outcome overlap inflate app
 
 - **Pre-registration:** OSF, https://osf.io/rbkyv (registered 12 December 2026, 00:15 UTC; public since 14 December 2026).
 - **Frozen analysis code:** release `v2.0.0-prereg`, commit `bb517e4`, https://doi.org/10.5281/zenodo.25137364.
-- **Deviations and post-hoc analyses:** [`DEVIATIONS.md`](DEVIATIONS.md) (D1 to D13).
+- **Deviations and post-hoc analyses:** [`DEVIATIONS.md`](DEVIATIONS.md) (D1 to D14).
 - **Authors:** Jabbar Abed Eleiwy (ORCID 0000-0002-7442-1719) and John Cosmas (ORCID 0000-0003-4378-5576). They are the only authors of this work ([`CITATION.cff`](CITATION.cff)). GitHub may list another account under "Contributors": one early commit by J.A.E. (`e3d52a5`, 14 November 2026) was made with a placeholder e-mail address that belongs to an unrelated user. That user took no part in this work. The history is left as it is, because changing it would change the commit of the frozen release.
 
 The repository also holds the code of the earlier analysis (releases v1.0.0 to v1.3.3), which was not pre-registered. In the sections marked v1.x, "the manuscript" means the earlier manuscript, "Predictor timing, outcome overlap and lead time shape apparent septic-shock prediction performance: a controlled analysis in MIMIC-IV and eICU-CRD".

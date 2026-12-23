@@ -2,7 +2,7 @@
 
 Registration: OSF https://osf.io/rbkyv (embargoed at registration; public since 2026-12-14), registered 2026-12-12 at 00:15 UTC; code freeze 2026-12-12 at 21:51 UTC (commit f2b818b).
 Entries D1 to D8 were made **before the code freeze and before any analysis of real outcome labels for Studies 1 and 2**.
-Entries D9 to D12 were made **after the single run**, when the primary results were known; each says so.
+Entries D9 to D14 were made **after the single run**, when the primary results were known; each says so.
 At the time of entries D1 to D8 the authors had seen only the pre-freeze outputs the protocol permits (Section 12): cohort
 counts of the real-time cohort (rt_log.txt, rt_counts.csv), the continuity checks and the builder self-checks. No AUROC,
 contrast or Theta from real labels existed.
@@ -326,7 +326,27 @@ code: 'versions' and 's7' were not rerun (their outputs are kept as produced), a
 
 **Amendment (written 2026-12-23, before part theta was run again).** The tolerance of 0.002 was set from MIMIC-IV, where re-runs agree to about 0.0001 (D9). The eICU-CRD Theta rests on 147 events. The frozen code takes the "last" value of a predictor, and when two values share the same time the choice between them is not fixed; about 0.01 to 0.03% of values of single predictors differ between builds (reproduction checks of the first run). In a simulation with the same numbers of rows and events, resolving 0.03% of values differently moved Theta over a range of 0.018 in five repeats. Part theta therefore no longer stops at 0.002 for this one estimate. It rebuilds the inputs and refits the models five times and reports every repeat next to the registered value. The estimate for the recording hospitals comes from the first repeat, with its bootstrap interval, and its range over the repeats is given. The registered eICU-CRD Theta stays the reported value of S5. All other checks and reading rules are unchanged.
 
-**Result.** To be added after part theta has finished.
+**Second run (2026-12-23, started at 00:29 UTC).** Part theta finished. Theta in MIMIC-IV was reproduced (0.0122; registered 0.0121). In eICU-CRD, Theta with X-OD-ext was 0.0051 to 0.0055 over the five repeats (registered 0.0051). The five repeats therefore agree with the registered value and do not reach the 0.0030 of the first run. The cause of that one value was not established; tied measurement times remain the likely one. Both values are far inside the bootstrap interval (-0.020 to 0.034), and S5 is unchanged.
+
+**Result.** Estimates are design C minus design B at H = 6 h with 95% intervals; full tables in Supplementary Tables S23 to S28.
+(a) Without haemodynamic inputs (-PL -HD), E1 was 0.0051 (-0.0163 to 0.0269) in the temporal test set, 0.0250 (0.0093 to 0.0405) less than with them. The interval includes 0. By the rule above, the effect was not shown under this check, and the residual effect in that set is described as carried mainly by haemodynamic inputs, which may reflect treatment; the abstract, discussion and conclusion were narrowed. The same contrast was 0.0323 (0.0238 to 0.0412) cross-fitted over all years and 0.1079 (0.0765 to 0.1450) in eICU-CRD.
+(b) In the 71 recording hospitals, E1 was 0.0704 (0.0405 to 0.1014): it persists. Theta was 0.0071 (-0.0224 to 0.0354), range over five repeats 0.0061 to 0.0071: it includes 0.
+(c) With release times, E1 was 0.0345 (0.0137 to 0.0572) in the temporal test set and 0.0454 (0.0356 to 0.0544) cross-fitted: it persists. Without haemodynamic inputs it was 0.0038 (-0.0161 to 0.0259) and 0.0350 (0.0262 to 0.0434). Theta was 0.0114 (0.0014 to 0.0221). The median delay from specimen to result was 43 min (95th percentile 116 min).
+(d) Design B, all inputs, after recalibration: observed-to-expected ratio 0.72 (0.65 to 0.81) in MIMIC-IV and 0.56 (0.42 to 0.70) in eICU-CRD; slope 0.84 and 1.57.
+(e) Without the unlabelled vasopressor stays, E1 was 0.0381 (0.0168 to 0.0598) in the temporal test set, 0.0493 (0.0405 to 0.0579) cross-fitted and 0.0747 (0.0444 to 0.1068) in eICU-CRD: it persists.
+(f) E1 in the temporal test set: women 0.0308 (-0.0054 to 0.0681), men 0.0300 (0.0021 to 0.0583), under 65 years 0.0193 (-0.0139 to 0.0534), 65 or over 0.0362 (0.0100 to 0.0635). In eICU-CRD, women (85 events) and patients under 65 (86 events) were not estimated (D7).
+
+**What it changes.** No registered estimate, test or Section 9 conclusion. The interpretation of E1 is narrowed as stated in (a).
+
+## D14. Limits for pairing antibiotics and cultures in MIMIC-IV (clarification; found 2026-12-23, after the run)
+
+**What.** The code pairs a culture taken within 72 h after an antibiotic, or an antibiotic given within 24 h after a culture (scripts/rt_cohort.py, mimic_pairs). The published rule (Seymour et al., JAMA 2016;315:762-774) is the reverse: a culture within 24 h after an antibiotic, or an antibiotic within 72 h after a culture. The limits were carried over from release v1.3.3. The manuscript described the code correctly but cited the published rule without saying that the limits differ. This was found while the text was checked against the code.
+
+**What it may affect.** Cohort membership and t0 in MIMIC-IV. Stays whose only pair is an antibiotic followed by a culture after 24 to 72 h are included, and would not be under the published rule. Stays whose only pair is a culture followed by an antibiotic after 24 to 72 h are missing. The eICU-CRD rule does not use these limits. The outcome, the predictors and the designs are not affected, and both designs use the same stays.
+
+**What was done.** The difference is now stated in the Methods, the Discussion and the Limitations. Its effect on the estimates has not been measured.
+
+**What it does not change.** No registered estimate, interval, p-value or Section 9 conclusion.
 
 ## Note on the registration text (added 2026-12-20)
 
