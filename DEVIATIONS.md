@@ -344,7 +344,7 @@ code: 'versions' and 's7' were not rerun (their outputs are kept as produced), a
 
 **What it may affect.** Cohort membership and t0 in MIMIC-IV. Stays whose only pair is an antibiotic followed by a culture after 24 to 72 h are included, and would not be under the published rule. Stays whose only pair is a culture followed by an antibiotic after 24 to 72 h are missing. The eICU-CRD rule does not use these limits. The outcome, the predictors and the designs are not affected, and both designs use the same stays.
 
-**What was done.** The difference is now stated in the Methods, the Discussion and the Limitations. Its effect on the estimates has not been measured.
+**What was done.** The difference is now stated in the Methods, the Discussion and the Limitations. Its effect on the estimates had not been measured when this entry was written; it was measured later (D15).
 
 **What it does not change.** No registered estimate, interval, p-value or Section 9 conclusion.
 
@@ -372,7 +372,15 @@ code: 'versions' and 's7' were not rerun (their outputs are kept as produced), a
 
 The other estimates are secondary. No p-value of this analysis replaces a registered one, and no further choice of limits will be tried.
 
-**Results.** Not yet run.
+**Results (added after the run on 2026-12-23; aggregated output of `colab/published_limits.py`).** The registered cohort was rebuilt exactly (31,026 stays, 2,734 with shock), the hourly SOFA of 200 known stays was identical, and the AUROC of B-PL and C-PL agreed with the registered values to four decimals. Estimates are given with 95% intervals; full tables are in Supplementary Tables S29 to S32.
+(a) The cohort with the published limits had 31,413 stays, 2,770 with shock after t0. Of the registered cohort, 29,845 stays remained and 1,181 left (66 with shock); 1,568 stays entered (102 with shock). Among the stays that remained, t0 was unchanged in 29,682, later in 83 and earlier in 80.
+(b) E1 was 0.0318 (0.0112 to 0.0527) in the temporal test set (6,247 stays, 283 events), 0.0440 (0.0347 to 0.0535) cross-fitted and 0.0823 (0.0478 to 0.1181) in eICU-CRD.
+(c) Without haemodynamic inputs, E1 was 0.0061 (-0.0140 to 0.0278) in the temporal test set, 0.0319 (0.0230 to 0.0410) cross-fitted and 0.1158 (0.0837 to 0.1511) in eICU-CRD.
+(d) Theta for X-OD-ext was 0.0177 (0.0079 to 0.0275) in MIMIC-IV and -0.0036 (-0.0304 to 0.0274) in eICU-CRD.
+
+**Reading by the rules above.** Both intervals in MIMIC-IV lie above 0, so neither primary conclusion depends on the limits. Two earlier findings are unchanged as well: E1 without haemodynamic inputs is not shown in the temporal test set, and Theta is not shown in eICU-CRD.
+
+**What it changes.** No registered estimate, test or Section 9 conclusion.
 
 ## Note on the registration text (added 2026-12-20)
 
