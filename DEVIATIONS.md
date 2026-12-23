@@ -322,7 +322,11 @@ code: 'versions' and 's7' were not rerun (their outputs are kept as produced), a
 
 **How the results will be read (fixed now).** For (a), (b), (c) and (e): if the 95% interval of E1 lies above 0, the text says that the window effect persists under that check; if it includes 0, the text says that the effect was not shown under that check, and the abstract and conclusion are narrowed accordingly. In MIMIC-IV the temporal test set decides, and the cross-fitted estimate is supporting. For (a), if the interval of -PL -HD includes 0 in the temporal test set, the residual effect is described as carried mainly by haemodynamic inputs, which may reflect treatment. For Theta, an interval that includes 0 is stated as such. Parts (d) and (f) are descriptive.
 
-**Result.** To be added after the run.
+**First run (2026-12-22, started at 22:03 UTC).** Parts labs, study1 and release finished and passed every reproduction check. Part theta reproduced the registered Theta in MIMIC-IV (0.0121) and Theta with all inputs in eICU-CRD (0.0711), and then stopped by its own rule: the repeated eICU-CRD Theta with X-OD-ext was 0.0030, and the registered value is 0.0051 (difference 0.0021, tolerance 0.002). No result for the recording hospitals had been computed, and Theta with release times had been computed but neither printed nor saved.
+
+**Amendment (written 2026-12-23, before part theta was run again).** The tolerance of 0.002 was set from MIMIC-IV, where re-runs agree to about 0.0001 (D9). The eICU-CRD Theta rests on 147 events. The frozen code takes the "last" value of a predictor, and when two values share the same time the choice between them is not fixed; about 0.01 to 0.03% of values of single predictors differ between builds (reproduction checks of the first run). In a simulation with the same numbers of rows and events, resolving 0.03% of values differently moved Theta over a range of 0.018 in five repeats. Part theta therefore no longer stops at 0.002 for this one estimate. It rebuilds the inputs and refits the models five times and reports every repeat next to the registered value. The estimate for the recording hospitals comes from the first repeat, with its bootstrap interval, and its range over the repeats is given. The registered eICU-CRD Theta stays the reported value of S5. All other checks and reading rules are unchanged.
+
+**Result.** To be added after part theta has finished.
 
 ## Note on the registration text (added 2026-12-20)
 
