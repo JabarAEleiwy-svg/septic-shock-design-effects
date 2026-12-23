@@ -4,7 +4,7 @@ Code for the manuscript "Predictor-window timing and outcome overlap inflate app
 
 - **Pre-registration:** OSF, https://osf.io/rbkyv (registered 12 December 2026, 00:15 UTC; public since 14 December 2026).
 - **Frozen analysis code:** release `v2.0.0-prereg`, commit `bb517e4`, https://doi.org/10.5281/zenodo.25137364.
-- **Deviations and post-hoc analyses:** [`DEVIATIONS.md`](DEVIATIONS.md) (D1 to D14).
+- **Deviations and post-hoc analyses:** [`DEVIATIONS.md`](DEVIATIONS.md) (D1 to D15).
 - **Authors:** Jabbar Abed Eleiwy (ORCID 0000-0002-7442-1719) and John Cosmas (ORCID 0000-0003-4378-5576). They are the only authors of this work ([`CITATION.cff`](CITATION.cff)). GitHub may list another account under "Contributors": one early commit by J.A.E. (`e3d52a5`, 14 November 2026) was made with a placeholder e-mail address that belongs to an unrelated user. That user took no part in this work. The history is left as it is, because changing it would change the commit of the frozen release.
 
 The repository also holds the code of the earlier analysis (releases v1.0.0 to v1.3.3), which was not pre-registered. In the sections marked v1.x, "the manuscript" means the earlier manuscript, "Predictor timing, outcome overlap and lead time shape apparent septic-shock prediction performance: a controlled analysis in MIMIC-IV and eICU-CRD".
@@ -53,6 +53,8 @@ before the freeze (D1 to D8) and after the run (D9 to D12) are listed, with thei
 | `colab/` | Helpers used in Google Colab: data set-up, cohort build, permuted-label dry run, sensitivity cohorts, SA2, and `run_all.py`, which runs the single real run in a fixed order, refuses any other code version and records the code SHA-256 of every run in `run_manifest.csv`. |
 | `colab/seed_range.py` | Added after the run (D9): range of E1 and Theta across training seeds 42 to 44. Leaves `scripts/*.py` unchanged. |
 | `colab/posthoc_analyses.py`, `colab/run_posthoc.py` | Added after the run: registered estimand S7 (D10) and the post-hoc analyses (D11). Import the frozen modules unchanged and check their SHA-256. |
+| `colab/final_checks.py`, `colab/test_final_checks.py` | Added after the run: the final checks (D13) and their synthetic test. |
+| `colab/published_limits.py`, `colab/test_published_limits.py` | Added after the run: sensitivity analysis with the published antibiotic-culture limits (D15) and its synthetic test. |
 | `colab/registered_counts.py` | Added after the run (D12): counts of stays with a vasopressor but no qualifying lactate, eICU-CRD hospitals without a recorded vasopressor, and eICU-CRD discharge status. No model is fitted. |
 
 Order: `colab/setup_data.py` -> `colab/run_rt.py` -> `scripts/rt_features_check.py` -> `colab/run_sa_prep.py` -> `colab/run_sa2.py`

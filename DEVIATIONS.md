@@ -2,7 +2,7 @@
 
 Registration: OSF https://osf.io/rbkyv (embargoed at registration; public since 2026-12-14), registered 2026-12-12 at 00:15 UTC; code freeze 2026-12-12 at 21:51 UTC (commit f2b818b).
 Entries D1 to D8 were made **before the code freeze and before any analysis of real outcome labels for Studies 1 and 2**.
-Entries D9 to D14 were made **after the single run**, when the primary results were known; each says so.
+Entries D9 to D15 were made **after the single run**, when the primary results were known; each says so.
 At the time of entries D1 to D8 the authors had seen only the pre-freeze outputs the protocol permits (Section 12): cohort
 counts of the real-time cohort (rt_log.txt, rt_counts.csv), the continuity checks and the builder self-checks. No AUROC,
 contrast or Theta from real labels existed.
@@ -347,6 +347,32 @@ code: 'versions' and 's7' were not rerun (their outputs are kept as produced), a
 **What was done.** The difference is now stated in the Methods, the Discussion and the Limitations. Its effect on the estimates has not been measured.
 
 **What it does not change.** No registered estimate, interval, p-value or Section 9 conclusion.
+
+## D15. Sensitivity analysis with the published antibiotic-culture limits (post hoc; plan written 2026-12-23, before the run)
+
+**Status.** Post hoc. The registered results, and the difference described in D14, were known when this plan was written. How the estimates behave under the published limits was not known. The registered analysis remains the primary analysis.
+
+**Question.** Do E1 and Theta depend on the limits used to pair antibiotics and cultures in MIMIC-IV?
+
+**What changes.** Two numbers in one query (mimic_pairs). Registered code: a culture within 72 h after the antibiotic, or an antibiotic within 24 h after the culture. This analysis: a culture within 24 h after the antibiotic, or an antibiotic within 72 h after the culture. The infection window around ICU admission, the SOFA rule, t0, the outcome, the predictors, the designs, the models, the seeds and the bootstrap are unchanged. eICU-CRD is unchanged, because its rule does not use these limits; the models trained on the new MIMIC-IV cohort are applied to it.
+
+**How.** `colab/published_limits.py` imports the frozen scripts without editing them, after checking their SHA-256. It must first rebuild the registered MIMIC-IV cohort exactly (same stays, same t0, same shock time), and it stops if it cannot. It must also rebuild the hourly SOFA of 200 known stays exactly and reproduce the registered AUROC of B-PL and C-PL in the temporal test set within 0.002. The estimates then come from the frozen Study 1 and Study 2 functions. `colab/test_published_limits.py` tests the script on synthetic data.
+
+**What is reported, whatever it shows.**
+(a) The size of the new cohort, the number of shock events, how many stays leave and enter, and how t0 changes in the stays that remain.
+(b) E1 (H = 6 h) in the temporal test set, cross-fitted over all years (S10), and in eICU-CRD, with the other contrasts of the design ladder at 6 h.
+(c) E1 without haemodynamic inputs in the same three evaluation sets (as in D13 a).
+(d) Theta and its two components for the four input sets, in MIMIC-IV and eICU-CRD. The eICU-CRD values are read with the run-to-run range given in D13.
+
+**Reading rules, fixed before the run.** They apply to E1 in the temporal test set and to Theta for X-OD-ext in MIMIC-IV, each on its own.
+- 95% interval above 0: the conclusion does not depend on the limits, and the text says so.
+- 95% interval includes 0: the effect is not shown under the published limits. The conclusion is limited to the registered cohort definition in the abstract, the discussion and the conclusions.
+- 95% interval below 0: the sign depends on the limits, and the conclusion is withdrawn for the published rule.
+- Fewer than 100 events: not estimated (D7).
+
+The other estimates are secondary. No p-value of this analysis replaces a registered one, and no further choice of limits will be tried.
+
+**Results.** Not yet run.
 
 ## Note on the registration text (added 2026-12-20)
 

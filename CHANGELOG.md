@@ -1,5 +1,11 @@
 # Changelog
 
+## Published antibiotic-culture limits (2026-12-23, after v2.0.0-prereg)
+
+- `DEVIATIONS.md`: D15 (plan and reading rules of a sensitivity analysis with the published limits, committed before the run).
+- `colab/published_limits.py` and `colab/test_published_limits.py` (new): the analysis and its synthetic test. The frozen scripts are imported unchanged.
+- No file in `scripts/` was changed (same SHA-256 as the frozen release).
+
 ## Post-hoc final checks (2026-12-22 and 2026-12-23, after v2.0.0-prereg)
 
 - `DEVIATIONS.md`: D13 (plan and reading rules committed before the run; amendment before part theta was run again; results).
